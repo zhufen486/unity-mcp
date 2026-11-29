@@ -1,0 +1,30 @@
+# Unity MCP: drives a local Unity editor through the unity-mcp bridge.
+#
+# Copy this file to cordis.patch.yml, replace <REPO> with the absolute path of
+# your checkout (forward slashes on Windows), then install the bundle.
+#
+#   Windows:  D:/tools/unity-mcp
+#   macOS:    /Users/you/unity-mcp
+#   Linux:    /home/you/unity-mcp
+#
+#   args[0]  -> <REPO>/server/unity-mcp-server.mjs
+#   cwd      -> <REPO>
+#
+# The server speaks MCP over stdio and finds the editor bridge on 127.0.0.1
+# (auto-discovered on ports 17653..17700). --no-ui keeps it from also serving
+# the web studio; drop that flag if you want the studio to start with it.
+- insert:
+    - id: unity-mcp-client
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: unity
+        transport: stdio
+        command: node
+        args:
+          - '<REPO>/server/unity-mcp-server.mjs'
+          - '--stdio'
+          - '--no-ui'
+        cwd: '<REPO>'
+        toolCallTimeoutMs: 180000
+        startupTimeoutMs: 25000
+        failOnStartupError: false
