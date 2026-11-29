@@ -1,4 +1,4 @@
-﻿# Unity MCP
+# Unity MCP
 
 ![Unity](https://img.shields.io/badge/Unity-2019.4%2B-black)
 ![Node](https://img.shields.io/badge/Node-18%2B-3c873a)
