@@ -1,16 +1,31 @@
-# Unity MCP
+﻿# Unity MCP
+
+![Unity](https://img.shields.io/badge/Unity-2019.4%2B-black)
+![Node](https://img.shields.io/badge/Node-18%2B-3c873a)
+![Dependencies](https://img.shields.io/badge/dependencies-none-blue)
+![License](https://img.shields.io/badge/license-MIT-lightgrey)
 
 把 Unity 编辑器交给 AI 和流程图操作。一个小型桥接器 + 一个 MCP 服务器 + 一个可视工作流工作室。
 
-- **Unity 端**：`unity/` 是一个 UPM 包，在编辑器里起一个本地 HTTP 桥（默认 `127.0.0.1:17653`），把编辑器操作暴露成 21 个工具。
-- **MCP 端**：`server/unity-mcp-server.mjs`，零依赖 Node 脚本，走 stdio 说 MCP 协议，任何 MCP 客户端（Claude Desktop / Cursor / DSH / Cline）都能直接调用 Unity。DSH 还额外给了一个装好的 bundle（`dsh-bundle/`），开箱就是 `mcp__unity__*` 工具。
+- **Unity 端**：`unity/` 是一个 UPM 包，在编辑器里起一个本地 HTTP 桥（默认 `127.0.0.1:17653`），把编辑器操作暴露成 27 个工具。
+- **MCP 端**：`server/unity-mcp-server.mjs`，零依赖 Node 脚本，走 stdio 说 MCP 协议，任何 MCP 客户端（Claude Desktop / Cursor / Cline / DSH）都能直接调用 Unity。
 - **可视化**：同一个服务器附带的网页工作流工作室（`127.0.0.1:17800`），拖节点连线、填参数、一键跑，节点会实时变绿/变红，截图节点直接把相机画面贴回来。同一批工作流 agent 也能用 `unity_run_workflow` 跑。
+
+## 文档
+
+| 文档 | 内容 |
+|---|---|
+| **[INSTALL.md](INSTALL.md)** | 安装与接入：Unity 端两种装法、Node 端参数、Claude/Cursor/Cline/DSH 四种客户端配置、局域网、卸载、装不上时 |
+| **[USAGE.md](USAGE.md)** | 使用手册：10 个任务配方、工具速查表、工作流语法、工作室操作、能力边界、排错 |
+
+想直接跑起来 → [快速开始](#快速开始)。想先看能干什么 → [USAGE.md 的任务配方](USAGE.md#任务配方)。
+
 
 ```
 ┌──────────────┐   stdio JSON-RPC   ┌────────────────────┐   HTTP    ┌─────────────────┐
 │ MCP 客户端    │ ─────────────────► │ unity-mcp-server   │ ────────► │ Unity 编辑器     │
 │ (Claude 等)   │                    │  · 工具转发         │           │  UnityMcpBridge │
-└──────────────┘                    │  · 工作流 DAG 引擎  │ ◄──────── │  21 个工具       │
+└──────────────┘                    │  · 工作流 DAG 引擎  │ ◄──────── │  27 个工具       │
 ┌──────────────┐      HTTP/SSE      │  · 静态站点         │   结果    │  主线程调度       │
 │ 浏览器工作台  │ ◄────────────────► │                    │           └─────────────────┘
 └──────────────┘                    └────────────────────┘
@@ -226,7 +241,7 @@ unity-mcp/
 │  ├─ package.json
 │  └─ Editor/
 │     ├─ UnityMcpBridge.cs   监听、路由、主线程调度、日志缓冲
-│     ├─ UnityMcpTools.cs    21 个工具的实现与 schema
+│     ├─ UnityMcpTools.cs    27 个工具的实现与 schema
 │     ├─ UnityMcpUtil.cs     对象/类型/值解析
 │     ├─ UnityMcpJson.cs     JSON 读写
 │     ├─ UnityMcpWindow.cs   编辑器内的状态面板
