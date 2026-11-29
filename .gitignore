@@ -4,3 +4,6 @@ node_modules/
 Library/
 Temp/
 obj/
+
+# Local DSH bundle patch holds an absolute path; the repo ships the .example
+dsh-bundle/cordis.patch.yml
