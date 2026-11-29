@@ -1,7 +1,7 @@
 // MCP protocol smoke test: spawns the server over stdio and speaks JSON-RPC to it.
 import { spawn } from 'node:child_process'
 
-const SERVER = 'D:/school_study/dph_1/unity-mcp/server/unity-mcp-server.mjs'
+const SERVER = new URL('./unity-mcp-server.mjs', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')
 const child = spawn('node', [SERVER, '--stdio', '--no-ui'], { stdio: ['pipe', 'pipe', 'pipe'] })
 
 let buf = ''
