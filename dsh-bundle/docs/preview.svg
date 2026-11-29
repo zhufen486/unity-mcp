@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 300" width="800" height="300" role="img" aria-label="Agent calls Unity tools through an MCP server">
+  <rect width="800" height="300" rx="10" fill="#0f131c"/>
+
+  <!-- agent -->
+  <rect x="48" y="92" width="150" height="116" rx="8" fill="#141a26" stroke="#273043"/>
+  <rect x="66" y="114" width="86" height="9" rx="4" fill="#3a4560"/>
+  <rect x="66" y="133" width="114" height="9" rx="4" fill="#2b3448"/>
+  <rect x="66" y="152" width="64" height="9" rx="4" fill="#2b3448"/>
+  <rect x="66" y="176" width="52" height="16" rx="4" fill="#1b2a3a" stroke="#3ddc97"/>
+
+  <!-- server -->
+  <rect x="286" y="76" width="196" height="148" rx="8" fill="#141a26" stroke="#273043"/>
+  <rect x="312" y="102" width="26" height="12" rx="3" fill="#1a2130" stroke="#3ddc97" stroke-width="1.4"/>
+  <rect x="312" y="146" width="26" height="12" rx="3" fill="#1a2130" stroke="#ffb454" stroke-width="1.4"/>
+  <path d="M338 108h14c6 0 9 4 9 9v15" fill="none" stroke="#6ee7ff" stroke-width="1.6"/>
+  <path d="M338 152h14c6 0 9-4 9-9v-15" fill="none" stroke="#6ee7ff" stroke-width="1.6"/>
+  <rect x="376" y="106" width="72" height="10" rx="4" fill="#2b3448"/>
+  <rect x="376" y="124" width="58" height="10" rx="4" fill="#243044"/>
+  <rect x="376" y="160" width="72" height="10" rx="4" fill="#243044"/>
+  <rect x="376" y="178" width="40" height="10" rx="4" fill="#243044"/>
+
+  <!-- unity -->
+  <rect x="570" y="86" width="182" height="128" rx="8" fill="#141a26" stroke="#6ee7ff" stroke-width="1.6"/>
+  <path d="M626 116l30 17v34l-30 17-30-17v-34z" fill="#181f2c" stroke="#6ee7ff" stroke-width="1.6"/>
+  <path d="M626 150l30-17M626 150v34M626 150l-30-17" fill="none" stroke="#3d5169" stroke-width="1.4"/>
+  <circle cx="626" cy="150" r="4.5" fill="#6ee7ff"/>
+
+  <!-- links -->
+  <path d="M198 150h68" stroke="#6ee7ff" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M266 144l8 6-8 6" fill="none" stroke="#6ee7ff" stroke-width="1.6"/>
+  <path d="M482 150h68" stroke="#6ee7ff" stroke-width="1.6" stroke-dasharray="6 5"/>
+  <path d="M550 144l8 6-8 6" fill="none" stroke="#6ee7ff" stroke-width="1.6"/>
+
+  <text x="48" y="252" fill="#7c8aa0" font-family="ui-monospace, Consolas, monospace" font-size="13">agent</text>
+  <text x="286" y="252" fill="#7c8aa0" font-family="ui-monospace, Consolas, monospace" font-size="13">unity-mcp (stdio)</text>
+  <text x="570" y="252" fill="#7c8aa0" font-family="ui-monospace, Consolas, monospace" font-size="13">Unity editor</text>
+</svg>

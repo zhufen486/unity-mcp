@@ -1,0 +1,61 @@
+{
+  "name": "构建一个场景",
+  "nodes": [
+    {
+      "id": "cube",
+      "tool": "unity_create",
+      "label": "方块",
+      "x": 40,
+      "y": 60,
+      "args": { "name": "Cube", "primitive": "cube", "position": [0, 1, 0] }
+    },
+    {
+      "id": "paint",
+      "tool": "unity_set_material",
+      "label": "上色",
+      "x": 330,
+      "y": 60,
+      "args": { "path": "{{cube.path}}", "property": "color", "value": "#ff5a1f" }
+    },
+    {
+      "id": "cam",
+      "tool": "unity_create",
+      "label": "相机",
+      "x": 40,
+      "y": 200,
+      "args": { "name": "MainCamera", "primitive": "empty", "position": [0, 3, -7] }
+    },
+    {
+      "id": "camComp",
+      "tool": "unity_add_component",
+      "label": "加相机组件",
+      "x": 330,
+      "y": 200,
+      "args": { "path": "{{cam.path}}", "component": "Camera" }
+    },
+    {
+      "id": "look",
+      "tool": "unity_set_transform",
+      "label": "摆角度",
+      "x": 610,
+      "y": 200,
+      "args": { "path": "MainCamera", "rotation": [18, 0, 0] }
+    },
+    {
+      "id": "shot",
+      "tool": "unity_screenshot",
+      "label": "截图验证",
+      "x": 890,
+      "y": 130,
+      "args": { "view": "game", "width": 960, "height": 540 }
+    }
+  ],
+  "edges": [
+    { "id": "e1", "from": "cube", "to": "paint" },
+    { "id": "e2", "from": "cam", "to": "camComp" },
+    { "id": "e3", "from": "camComp", "to": "look" },
+    { "id": "e4", "from": "paint", "to": "shot" },
+    { "id": "e5", "from": "look", "to": "shot" }
+  ],
+  "vars": {}
+}

@@ -1,0 +1,18 @@
+# Unity MCP: drives a local Unity editor through the unity-mcp bridge.
+# The server is a zero-dependency Node script that speaks MCP over stdio and
+# talks to the editor bridge on 127.0.0.1 (auto-discovered on 17653..17700).
+- insert:
+    - id: unity-mcp-client
+      name: '@deepseek-ai/dsh-mcp-client'
+      config:
+        serverName: unity
+        transport: stdio
+        command: node
+        args:
+          - 'D:/school_study/dph_1/unity-mcp/server/unity-mcp-server.mjs'
+          - '--stdio'
+          - '--no-ui'
+        cwd: 'D:/school_study/dph_1/unity-mcp'
+        toolCallTimeoutMs: 180000
+        startupTimeoutMs: 25000
+        failOnStartupError: false

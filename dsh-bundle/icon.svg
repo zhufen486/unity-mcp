@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Unity MCP">
+  <rect width="96" height="96" rx="20" fill="#0f131c"/>
+  <rect x="12" y="26" width="22" height="13" rx="3" fill="#1a2130" stroke="#3ddc97" stroke-width="1.6"/>
+  <rect x="12" y="57" width="22" height="13" rx="3" fill="#1a2130" stroke="#ffb454" stroke-width="1.6"/>
+  <path d="M34 32.5h12c6 0 10 4 10 9.5v6" fill="none" stroke="#6ee7ff" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M34 63.5h12c6 0 10-4 10-9.5v-6" fill="none" stroke="#6ee7ff" stroke-width="1.7" stroke-linecap="round"/>
+  <rect x="56" y="30" width="27" height="36" rx="5" fill="#141a26" stroke="#6ee7ff" stroke-width="1.8"/>
+  <circle cx="69.5" cy="48" r="4" fill="#6ee7ff"/>
+</svg>

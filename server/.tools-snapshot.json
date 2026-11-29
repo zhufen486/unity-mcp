@@ -1,0 +1,749 @@
+{
+  "savedAt": "2026-11-29T12:41:23.540Z",
+  "tools": [
+    {
+      "name": "unity_status",
+      "description": "Report editor state: Unity version, project, play mode, compile state, active scene, selection, bridge port.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "unity_console",
+      "description": "Read the editor console ring buffer (log/warning/error) with stack traces.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "limit": {
+            "type": "integer",
+            "description": "max entries, default 50"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "all",
+              "log",
+              "warning",
+              "error"
+            ],
+            "description": "filter by level"
+          },
+          "clear": {
+            "type": "boolean",
+            "description": "clear buffer after reading"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_hierarchy",
+      "description": "Dump the active scene object tree with paths, active flags and component type names.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "depth": {
+            "type": "integer",
+            "description": "max recursion depth, default 6"
+          },
+          "components": {
+            "type": "boolean",
+            "description": "include component type names, default true"
+          },
+          "root": {
+            "type": "string",
+            "description": "optional root path to start from"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_find",
+      "description": "Find game objects by name glob and/or component type name.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "name glob, supports * and ?"
+          },
+          "component": {
+            "type": "string",
+            "description": "component type name filter, e.g. Camera"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "default 50"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "unity_create",
+      "description": "Create a GameObject (empty or primitive) in the active scene, optionally parented and positioned.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "primitive": {
+            "type": "string",
+            "enum": [
+              "empty",
+              "cube",
+              "sphere",
+              "capsule",
+              "cylinder",
+              "plane",
+              "quad"
+            ],
+            "description": "default empty"
+          },
+          "parent": {
+            "type": "string",
+            "description": "parent path or name"
+          },
+          "position": {
+            "description": "[x,y,z] or {x,y,z}"
+          },
+          "rotation": {
+            "description": "euler [x,y,z]"
+          },
+          "scale": {
+            "description": "[x,y,z]"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      }
+    },
+    {
+      "name": "unity_delete",
+      "description": "Delete a GameObject (and its children) from the active scene.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string",
+            "description": "if set, remove only this component instead of the object"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "unity_set_transform",
+      "description": "Set position/rotation/scale/active state of a GameObject.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "position": {
+            "description": "world [x,y,z]"
+          },
+          "localPosition": {
+            "description": "local [x,y,z]"
+          },
+          "rotation": {
+            "description": "world euler [x,y,z]"
+          },
+          "localEulerAngles": {
+            "description": "local euler [x,y,z]"
+          },
+          "scale": {
+            "description": "local scale [x,y,z]"
+          },
+          "active": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "unity_set_property",
+      "description": "Set any serialized property or component field. Auto-resolves 'color' -> m_Color style names.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "GameObject path"
+          },
+          "component": {
+            "type": "string",
+            "description": "component type name, e.g. Camera or MeshRenderer"
+          },
+          "property": {
+            "type": "string",
+            "description": "serialized property path, e.g. m_Size, fieldName, color"
+          },
+          "value": {
+            "description": "number, string, bool, [x,y,z], {r,g,b,a}, asset path or object path"
+          }
+        },
+        "required": [
+          "path",
+          "component",
+          "property",
+          "value"
+        ]
+      }
+    },
+    {
+      "name": "unity_get_property",
+      "description": "Read a serialized property or component field value.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          },
+          "property": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "component",
+          "property"
+        ]
+      }
+    },
+    {
+      "name": "unity_add_component",
+      "description": "Add a component by type name (short or full name, fuzzy matched).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "component": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path",
+          "component"
+        ]
+      }
+    },
+    {
+      "name": "unity_set_material",
+      "description": "Set a shader property (color/float/vector) on the material of an object, or on a material asset. By default the renderer gets its own copy so other objects sharing the material are untouched.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "GameObject path (material is taken from its Renderer)"
+          },
+          "material": {
+            "type": "string",
+            "description": "optional material asset path or builtin name like Default-Material, overrides path"
+          },
+          "property": {
+            "type": "string",
+            "description": "shader property, e.g. color or _BaseColor"
+          },
+          "value": {
+            "description": "number, #hex, [r,g,b,a] or [x,y,z]"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "color",
+              "float",
+              "vector",
+              "int"
+            ],
+            "description": "force the value kind"
+          },
+          "mode": {
+            "type": "string",
+            "enum": [
+              "instance",
+              "shared"
+            ],
+            "description": "instance (default) copies the material for this object only; shared edits the material asset itself and affects every user of it"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_asset_search",
+      "description": "Search project assets by name filter and/or type.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "description": "name filter, e.g. Player or *.mat"
+          },
+          "type": {
+            "type": "string",
+            "description": "asset type filter, e.g. Material"
+          },
+          "folder": {
+            "type": "string",
+            "description": "search folder, default Assets"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "default 50"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_asset_info",
+      "description": "Inspect one asset: type, size, guid, dependencies.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "unity_scene",
+      "description": "Scene operations: new, open, save, save_as, info.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "new",
+              "open",
+              "save",
+              "save_as",
+              "info"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "scene asset path, e.g. Assets/Scenes/Main.unity"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "unity_playmode",
+      "description": "Enter/exit/pause play mode.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "play",
+              "stop",
+              "pause",
+              "unpause",
+              "step"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ]
+      }
+    },
+    {
+      "name": "unity_menu",
+      "description": "Execute an editor menu item by path, e.g. 'GameObject/3D Object/Cube'.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "unity_refresh",
+      "description": "Refresh the asset database and trigger a script compile if needed.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {}
+      }
+    },
+    {
+      "name": "unity_screenshot",
+      "description": "Render the game camera or scene view camera to a PNG and return its path.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "view": {
+            "type": "string",
+            "enum": [
+              "game",
+              "scene"
+            ],
+            "description": "default game"
+          },
+          "width": {
+            "type": "integer",
+            "description": "default 960"
+          },
+          "height": {
+            "type": "integer",
+            "description": "default 540"
+          },
+          "inline": {
+            "type": "boolean",
+            "description": "also return base64 PNG"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "unity_selection",
+      "description": "Get or set the editor selection.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "get",
+              "set"
+            ]
+          },
+          "paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_invoke",
+      "description": "Invoke a public static C# method by type+method name with JSON args (escape hatch for anything not covered).",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "description": "full type name, e.g. UnityEngine.Debug"
+          },
+          "method": {
+            "type": "string"
+          },
+          "args": {
+            "type": "array",
+            "description": "positional args, coerced to parameter types"
+          }
+        },
+        "required": [
+          "type",
+          "method"
+        ]
+      }
+    },
+    {
+      "name": "unity_run_csharp",
+      "description": "Compile and run a C# snippet against the live editor with Unity's own Roslyn compiler. Use `code` for a method body (auto-wrapped, return a value to see it) or `source` for a complete file. Compile errors come back with line numbers so you can fix and retry. This is how you do anything the other tools do not cover: custom logic, batch edits, project-specific types.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "description": "method body; returns whatever you `return`. Usings available: System, System.Linq, UnityEngine, UnityEditor, UnityEngine.SceneManagement"
+          },
+          "source": {
+            "type": "string",
+            "description": "complete C# file instead of `code`"
+          },
+          "type": {
+            "type": "string",
+            "description": "entry type for `source` mode, e.g. My.Ns.Thing"
+          },
+          "method": {
+            "type": "string",
+            "description": "entry method, default Run"
+          },
+          "usings": {
+            "type": "string",
+            "description": "semicolon-separated usings to override the defaults"
+          },
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "extra DLL paths to reference"
+          }
+        },
+        "required": []
+      }
+    },
+    {
+      "name": "unity_create_script",
+      "description": "Write a .cs file into the project (MonoBehaviour by default), optionally compiling it right away.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Assets/Scripts/Spinner.cs"
+          },
+          "code": {
+            "type": "string",
+            "description": "full file content; omit to generate a template"
+          },
+          "className": {
+            "type": "string"
+          },
+          "body": {
+            "type": "string",
+            "description": "class body when generating a template"
+          },
+          "namespace": {
+            "type": "string"
+          },
+          "baseType": {
+            "type": "string",
+            "description": "default MonoBehaviour"
+          },
+          "overwrite": {
+            "type": "boolean",
+            "description": "default true"
+          },
+          "compile": {
+            "type": "boolean",
+            "description": "refresh the asset database now, default false"
+          }
+        },
+        "required": [
+          "path"
+        ]
+      }
+    },
+    {
+      "name": "unity_animation",
+      "description": "Author Animator-free animation clips: create a .anim asset, add float curves (position/scale/rotation), attach an Animation component to an object, and play it in play mode.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create_clip",
+              "add_curve",
+              "attach",
+              "play",
+              "stop"
+            ]
+          },
+          "clip": {
+            "type": "string",
+            "description": "Assets/Anim/Spin.anim"
+          },
+          "path": {
+            "type": "string",
+            "description": "GameObject path for attach/play/stop"
+          },
+          "targetPath": {
+            "type": "string",
+            "description": "relative path of the animated child inside the clip, empty for the root"
+          },
+          "property": {
+            "type": "string",
+            "description": "localPosition.x / localScale / rotation.y / m_LocalPosition.z"
+          },
+          "keys": {
+            "type": "array",
+            "description": "[[time,value],...]"
+          },
+          "frameRate": {
+            "type": "integer"
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "name": {
+            "type": "string"
+          },
+          "autoPlay": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_ui",
+      "description": "Build uGUI screens: create a Canvas (with EventSystem), text labels, images, and buttons with labels.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "canvas",
+              "text",
+              "image",
+              "button"
+            ]
+          },
+          "parent": {
+            "type": "string",
+            "description": "parent object path, defaults to the first Canvas"
+          },
+          "name": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "label": {
+            "type": "string",
+            "description": "button label"
+          },
+          "fontSize": {
+            "type": "integer"
+          },
+          "color": {
+            "description": "#hex or [r,g,b,a]"
+          },
+          "size": {
+            "description": "[width,height]"
+          },
+          "position": {
+            "description": "anchoredPosition [x,y]"
+          },
+          "alignment": {
+            "type": "integer",
+            "description": "TextAnchor, 4 = middle center"
+          },
+          "sprite": {
+            "type": "string",
+            "description": "sprite asset path for image/button"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_timeline",
+      "description": "Create Timeline assets, add tracks, bind a PlayableDirector on an object, and control playback in play mode.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create",
+              "add_track",
+              "bind",
+              "play",
+              "pause",
+              "stop"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "Assets/Anim/Cutscene.playable"
+          },
+          "target": {
+            "type": "string",
+            "description": "GameObject path for bind/play"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "animation",
+              "audio",
+              "activation",
+              "group"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "description": "track name"
+          },
+          "overwrite": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_runtime",
+      "description": "Read play-mode runtime state: fps, time, frame count, loaded scenes, object counts.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "includeInactive": {
+            "type": "boolean",
+            "description": "count inactive objects too, default true"
+          }
+        }
+      }
+    },
+    {
+      "name": "unity_prefab",
+      "description": "Instantiate a prefab into the scene or save a GameObject as a prefab.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "instantiate",
+              "save"
+            ]
+          },
+          "path": {
+            "type": "string",
+            "description": "prefab asset path"
+          },
+          "target": {
+            "type": "string",
+            "description": "for save: GameObject path"
+          },
+          "parent": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "action",
+          "path"
+        ]
+      }
+    }
+  ]
+}

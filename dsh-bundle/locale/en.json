@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Unity editor",
+    "description": "Drives the Unity editor from the agent: build scenes, edit components and materials, take screenshots, and run saved visual workflows.",
+    "detail": "docs/DETAIL.md"
+  }
+}

@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unity MCP · 工作流工作室</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark" aria-hidden="true"></span>
+    <span class="brand-text">Unity MCP</span>
+    <span class="brand-sub">工作流工作室</span>
+  </div>
+
+  <div class="topbar-mid">
+    <button class="conn" id="connPill" title="点击重新探测 Unity 桥">
+      <span class="conn-dot" id="connDot"></span>
+      <span id="connText">连接中…</span>
+    </button>
+    <input id="wfName" class="wf-name" value="未命名工作流" spellcheck="false" aria-label="工作流名称">
+  </div>
+
+  <div class="topbar-actions">
+    <button class="btn ghost" id="btnExamples" title="载入内置示例">示例</button>
+    <button class="btn ghost" id="btnLoad" title="从服务端加载已保存的工作流">打开</button>
+    <button class="btn ghost" id="btnSave" title="保存到 workflows 目录 (Ctrl+S)">保存</button>
+    <button class="btn ghost" id="btnExport" title="导出 JSON">导出</button>
+    <button class="btn primary" id="btnRun" title="运行工作流 (Ctrl+Enter)">
+      <span class="play-icon" aria-hidden="true"></span>运行
+    </button>
+    <button class="btn danger" id="btnStop" disabled title="停止当前运行">停止</button>
+  </div>
+</header>
+
+<main class="workspace">
+  <aside class="library">
+    <div class="lib-head">
+      <input id="toolSearch" class="search" placeholder="搜索工具…" spellcheck="false" aria-label="搜索工具">
+      <div class="lib-hint">点一下就在画布中央落一个节点</div>
+    </div>
+    <div class="lib-list" id="toolList"></div>
+  </aside>
+
+  <section class="canvas-wrap" id="canvasWrap">
+    <div class="canvas-hud">
+      <div class="hud-group">
+        <button class="hud-btn" id="btnZoomOut" title="缩小">−</button>
+        <span class="hud-zoom" id="zoomLabel">100%</span>
+        <button class="hud-btn" id="btnZoomIn" title="放大">+</button>
+        <button class="hud-btn wide" id="btnFit" title="适应画布">适应</button>
+      </div>
+      <div class="hud-group">
+        <button class="hud-btn wide" id="btnAuto" title="按连线自动排列">自动排列</button>
+        <button class="hud-btn wide" id="btnClear" title="清空画布">清空</button>
+      </div>
+    </div>
+
+    <div class="world" id="world">
+      <svg class="wires" id="wires">
+        <defs>
+          <marker id="arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+            <path d="M0,0 L8,4 L0,8 z" fill="currentColor"></path>
+          </marker>
+        </defs>
+        <g id="wireLayer"></g>
+        <path id="wireDraft" class="wire-draft" d=""></path>
+      </svg>
+      <div class="nodes" id="nodes"></div>
+    </div>
+
+    <div class="empty-hint" id="emptyHint">
+      <div class="empty-kicker">画布是空的</div>
+      <p>从左侧工具库点一个节点开始，把「创建对象」连到「设置材质」再连到「截图」，然后按运行。</p>
+      <p class="empty-note">也可以直接载入 <button class="link" id="btnExampleInline">搭建场景示例</button>。</p>
+    </div>
+  </section>
+
+  <aside class="inspector" id="inspector">
+    <div class="insp-empty" id="inspEmpty">
+      <div class="insp-kicker">检查器</div>
+      <p>选中一个节点，在这里改它的参数。</p>
+      <dl class="insp-facts">
+        <dt>数据传递</dt><dd>在下游参数里写 <code>{{节点ID.path}}</code> 引用上游输出</dd>
+        <dt>条件执行</dt><dd>节点的「条件」不成立时自动跳过</dd>
+        <dt>快捷键</dt><dd>Delete 删除 · Ctrl+S 保存 · Ctrl+Enter 运行</dd>
+        <dt>接入</dt><dd><button class="link" id="btnMcpConfig">复制 MCP 配置</button></dd>
+      </dl>
+      <p class="insp-facts-note">节点 ID 写在节点卡片右上角，可以改。</p>
+    </div>
+    <div class="insp-body" id="inspBody" hidden></div>
+  </aside>
+</main>
+
+<footer class="dock">
+  <div class="dock-tabs">
+    <button class="tab active" data-tab="log">运行日志</button>
+    <button class="tab" data-tab="output">输出</button>
+    <button class="tab" data-tab="shot">截图</button>
+    <span class="dock-status" id="dockStatus"></span>
+  </div>
+  <div class="dock-panes">
+    <div class="pane active" id="pane-log">
+      <ol class="log-list" id="logList"></ol>
+    </div>
+    <div class="pane" id="pane-output">
+      <pre class="output-pre" id="outputPre">运行一次后，这里显示每个节点的返回结果。</pre>
+    </div>
+    <div class="pane" id="pane-shot">
+      <div class="shot-wrap" id="shotWrap">
+        <p class="shot-empty">截图节点返回后，这里显示 Unity 相机画面。</p>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<dialog class="modal" id="modal">
+  <form method="dialog" class="modal-body">
+    <h2 id="modalTitle">标题</h2>
+    <div id="modalContent"></div>
+    <div class="modal-actions"><button class="btn ghost" value="cancel">关闭</button></div>
+  </form>
+</dialog>
+
+<script src="/app.js"></script>
+</body>
+</html>

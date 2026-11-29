@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Unity 编辑器",
+    "description": "让 agent 直接操作 Unity 编辑器：搭场景、改组件与材质、截图验证，并能运行已保存的可视化工作流。",
+    "detail": "docs/DETAIL.md"
+  }
+}

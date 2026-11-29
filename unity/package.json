@@ -1,0 +1,10 @@
+{
+  "name": "com.yg.unity-mcp",
+  "displayName": "Unity MCP Bridge",
+  "version": "1.0.0",
+  "unity": "2019.4",
+  "description": "Local bridge that lets an MCP server drive the Unity editor: scene/object/component editing, screenshots, play mode, console, plus a visual node-based workflow studio.",
+  "keywords": ["mcp", "ai", "automation", "editor", "workflow"],
+  "author": { "name": "YG" },
+  "dependencies": {}
+}

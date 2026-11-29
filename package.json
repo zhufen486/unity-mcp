@@ -1,0 +1,20 @@
+{
+  "name": "unity-mcp-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Unity editor MCP server with a visual node-based workflow studio. Zero runtime dependencies.",
+  "type": "module",
+  "bin": {
+    "unity-mcp": "server/unity-mcp-server.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "start": "node server/unity-mcp-server.mjs --open",
+    "studio": "node server/unity-mcp-server.mjs",
+    "stdio": "node server/unity-mcp-server.mjs --stdio",
+    "test": "node server/test-mcp.mjs",
+    "test:utf8": "node server/test-utf8.mjs"
+  }
+}
