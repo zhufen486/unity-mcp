@@ -56,7 +56,7 @@ AssetDatabase.Refresh();
 var importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;
 if (importer != null)
 {
-    importer.importMaterials = true;
+    // Unity 6 removed ModelImporter.importMaterials; materialImportMode replaces it
     importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
     importer.globalScale = 1f;
     importer.SaveAndReimport();

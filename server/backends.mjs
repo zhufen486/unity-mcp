@@ -12,11 +12,13 @@ export const BACKEND_COLORS = {
 }
 
 export class Backends {
-  constructor({ log = () => {} } = {}) {
+  constructor({ log = () => {}, imageDir = null } = {}) {
     this.log = log
+    this.imageDir = imageDir
     this.clients = new Map() // name -> McpClient
     this.unity = null // { listTools, call }
     this.cache = null // merged tool list cache
+    this.cacheAt = 0
   }
 
   setUnity(bridge, loadTools) {
@@ -46,6 +48,7 @@ export class Backends {
         cwd: cfg.cwd || null,
         timeoutMs: cfg.timeoutMs || 180000,
         startupTimeoutMs: cfg.startupTimeoutMs || 60000,
+        imageDir: this.imageDir,
       })
       this.clients.set(name, client)
       names.push(name)

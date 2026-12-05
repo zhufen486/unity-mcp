@@ -61,7 +61,7 @@ const bridge = new UnityBridge({
 /* ---------------- backend gateway ---------------- */
 // Unity is the built-in backend; anything in backends.json (Blender, Tripo, ...)
 // joins the same workflow engine and the same MCP tool list.
-const backends = new Backends({ log })
+const backends = new Backends({ log, imageDir: path.join(PKG_ROOT, '.gateway-images') })
 backends.setUnity(bridge, loadUnityTools)
 backends.loadConfig(BACKENDS_FILE)
 
@@ -423,6 +423,17 @@ const server = http.createServer(async (req, res) => {
         if (fs.existsSync(full)) fs.unlinkSync(full)
         return sendJson(res, 200, { ok: true })
       }
+    }
+
+    if (route === '/api/image') {
+      const name = url.searchParams.get('name')
+      if (!name) return sendJson(res, 400, { ok: false, error: 'missing name' })
+      const dir = path.join(PKG_ROOT, '.gateway-images')
+      const full = path.join(dir, path.basename(name))
+      if (!full.startsWith(dir) || !fs.existsSync(full)) return sendJson(res, 404, { ok: false, error: 'not found' })
+      const data = fs.readFileSync(full)
+      res.writeHead(200, { 'content-type': 'image/png', 'content-length': data.length, 'cache-control': 'no-store' })
+      return res.end(data)
     }
 
     if (route === '/api/shot') {

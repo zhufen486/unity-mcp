@@ -10,3 +10,6 @@ dsh-bundle/cordis.patch.yml
 
 # local backend configuration
 backends.json
+
+# images saved from external backends
+.gateway-images/

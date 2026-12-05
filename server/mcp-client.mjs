@@ -2,6 +2,8 @@
 // Used to make third-party servers (Blender, Tripo, anything) available as
 // workflow backends next to our own Unity bridge.
 import { spawn } from 'node:child_process'
+import fs from 'node:fs'
+import path from 'node:path'
 
 export class McpClientError extends Error {
   constructor(message, { offline = false, toolName = null } = {}) {
@@ -13,7 +15,7 @@ export class McpClientError extends Error {
 }
 
 export class McpClient {
-  constructor({ name, command, args = [], env = {}, cwd = null, timeoutMs = 180000, startupTimeoutMs = 60000 }) {
+  constructor({ name, command, args = [], env = {}, cwd = null, timeoutMs = 180000, startupTimeoutMs = 60000, imageDir = null }) {
     this.name = name
     this.command = command
     this.args = args
@@ -21,6 +23,7 @@ export class McpClient {
     this.cwd = cwd
     this.timeoutMs = timeoutMs
     this.startupTimeoutMs = startupTimeoutMs
+    this.imageDir = imageDir
     this.proc = null
     this.nextId = 0
     this.pending = new Map()
@@ -174,17 +177,38 @@ export class McpClient {
     if (result?.isError) {
       throw new McpClientError(text || `tool ${name} failed on ${this.name}`, { toolName: name })
     }
-    if (result?.structuredContent) return result.structuredContent
 
-    // try to parse the text payload; some servers return JSON, some plain text
-    if (text) {
+    let payload
+    if (result?.structuredContent) payload = result.structuredContent
+    else if (text) {
       try {
-        return JSON.parse(text)
+        payload = JSON.parse(text)
       } catch {
-        return { ok: true, text }
+        payload = { ok: true, text }
+      }
+    } else payload = { ok: true }
+
+    // binary content (screenshots, renders) is dropped by design in MCP text-only
+    // clients; persist it so the studio and downstream nodes can use it
+    const images = (result?.content || []).filter((c) => c.type === 'image' && c.data)
+    if (images.length && this.imageDir) {
+      try {
+        fs.mkdirSync(this.imageDir, { recursive: true })
+        const saved = []
+        for (let i = 0; i < images.length; i++) {
+          const mime = images[i].mimeType || 'image/png'
+          const ext = (mime.split('/')[1] || 'png').replace(/[^a-z0-9]/gi, '')
+          const file = `${this.name}-${Date.now()}-${i}.${ext}`
+          fs.writeFileSync(path.join(this.imageDir, file), Buffer.from(images[i].data, 'base64'))
+          saved.push(file)
+        }
+        if (typeof payload === 'object' && payload !== null) payload.images = saved
+      } catch (e) {
+        this.lastError = `could not save backend image: ${e.message}`
       }
     }
-    return { ok: true }
+
+    return payload
   }
 
   async refreshTools() {
