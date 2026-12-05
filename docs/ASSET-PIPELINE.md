@@ -48,6 +48,12 @@ uvx mcp-for-blender setup     # 自动配客户端 + 装 addon
 
 面板里那个端口（默认 9876）就是网关连的地方。
 
+> **国内网络必读**：Tripo 国际站域名 `openapi.tripo3d.ai` 在境内连不上，表现为 `Tripo request failed. Check the internet connection`。必须在 addon 偏好里把 **Tripo Domain** 改成 `.com`（`openapi.tripo3d.com` 可直连）。
+>
+> 注意 addon 的取值优先级：**preferences 的 `tripo_domain` 优先，Scene 上的 `blendermcp_tripo_domain` 只是兜底**。只改 Scene 不生效。
+>
+> 还要确认账户有额度：`https://openapi.tripo3d.com/v2/openapi/user/balance` 带 `Authorization: Bearer <key>` 应返回 `{"code":0,"data":{"balance":N}}`。`balance: 0` 时生成会报 `Insufficient balance`，去 [developers.tripo3d.com](https://developers.tripo3d.com/zh) 充值或领额度。
+
 ### 配 backends.json
 
 ```bash

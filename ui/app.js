@@ -839,26 +839,36 @@ function showOutput() {
 
 const shotCache = new Set()
 function maybeShowShot(output) {
+  // Unity returns a file path; external backends (Blender) return saved image names
+  let src = null
+  let meta = ''
   const p = output?.path
-  if (!p || typeof p !== 'string' || !p.toLowerCase().endsWith('.png')) return
-  if (shotCache.has(p)) return
-  shotCache.add(p)
+  const imgs = output?.images
+  if (p && typeof p === 'string' && p.toLowerCase().endsWith('.png')) {
+    src = '/api/shot?path=' + encodeURIComponent(p)
+    meta = `${output.camera || ''} · ${output.width}×${output.height} · ${(output.bytes / 1024).toFixed(0)}KB`
+  } else if (Array.isArray(imgs) && imgs.length) {
+    src = '/api/image?name=' + encodeURIComponent(imgs[0])
+    meta = `${output._backend || 'backend'} · ${imgs.length} image(s)`
+  }
+  if (!src || shotCache.has(src)) return
+  shotCache.add(src)
   const wrap = $('#shotWrap')
   const img = new Image()
   img.className = 'shot-img'
-  img.alt = 'Unity 截图'
-  img.src = '/api/shot?path=' + encodeURIComponent(p)
+  img.alt = '后端截图'
+  img.src = src
   img.onload = () => {
     wrap.innerHTML = ''
     wrap.appendChild(img)
-    const meta = document.createElement('div')
-    meta.className = 'shot-meta'
-    meta.textContent = `${output.camera || ''} · ${output.width}×${output.height} · ${(output.bytes / 1024).toFixed(0)}KB`
-    wrap.appendChild(meta)
+    const m = document.createElement('div')
+    m.className = 'shot-meta'
+    m.textContent = meta
+    wrap.appendChild(m)
     $$('.tab').forEach((t) => t.classList.toggle('active', t.dataset.tab === 'shot'))
-    $$('.pane').forEach((p) => p.classList.toggle('active', p.id === 'pane-shot'))
+    $$('.pane').forEach((p2) => p2.classList.toggle('active', p2.id === 'pane-shot'))
   }
-  img.onerror = () => shotCache.delete(p)
+  img.onerror = () => shotCache.delete(src)
 }
 
 $$('.tab').forEach((tab) => {
