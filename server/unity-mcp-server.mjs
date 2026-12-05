@@ -395,7 +395,8 @@ const server = http.createServer(async (req, res) => {
           await bridge.listTools()
         } catch {}
       }
-      return sendJson(res, 200, { ok: Boolean(port), bridge: bridge.status() })
+      backends.invalidate()
+      return sendJson(res, 200, { ok: Boolean(port), bridge: bridge.status(), backends: backends.status() })
     }
 
     if (route === '/api/workflows') {

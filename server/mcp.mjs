@@ -14,9 +14,13 @@ export function createMcpHandlers({
   callToolImpl = null,
 }) {
   let toolsCache = null
+  let toolsCacheAt = 0
   let servedFromCache = false
 
   async function tools() {
+    // 30s TTL: long enough to avoid hammering backends, short enough that an
+    // editor opened after startup shows up without restarting the client
+    if (toolsCache && Date.now() - toolsCacheAt < 30000) return toolsCache
     let list = []
     try {
       const raw = loadTools ? await loadTools() : await bridge.listTools()
@@ -31,7 +35,9 @@ export function createMcpHandlers({
       servedFromCache = true
       log(`bridge unavailable (${e.message}); serving ${cached.length} cached tool schemas`)
     }
-    return [...list, ...localTools]
+    toolsCache = [...list, ...localTools]
+    toolsCacheAt = Date.now()
+    return toolsCache
   }
 
   async function resources() {

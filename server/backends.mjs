@@ -58,6 +58,12 @@ export class Backends {
     return [...this.clients.keys()]
   }
 
+  /** Drop the merged tool cache (call after a backend starts, stops or is rediscovered). */
+  invalidate() {
+    this.cache = null
+    this.cacheAt = 0
+  }
+
   /** Ensure a backend process is up and its tool list is fresh. */
   async ensureBackend(name) {
     const client = this.clients.get(name)
@@ -90,8 +96,9 @@ export class Backends {
    * Merged tool list: Unity tools keep their names, external ones get a prefix.
    * Each entry carries `backend` so the studio can group and colour them.
    */
-  async tools() {
-    if (this.cache) return this.cache
+  async tools(force = false) {
+    // short TTL so a Unity editor that opens later shows up without a restart
+    if (!force && this.cache && Date.now() - (this.cacheAt || 0) < 8000) return this.cache
     const out = []
 
     if (this.unity) {
@@ -121,6 +128,7 @@ export class Backends {
     }
 
     this.cache = out
+    this.cacheAt = Date.now()
     return out
   }
 
