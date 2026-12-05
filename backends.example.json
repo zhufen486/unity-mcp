@@ -1,0 +1,20 @@
+{
+  "$comment": "External MCP backends. Each entry is spawned over stdio and its tools appear as <name>__<tool> in workflows, the studio and MCP clients. Copy to backends.json and edit.",
+  "backends": {
+    "blender": {
+      "command": "uvx",
+      "args": ["mcp-for-blender"],
+      "enabled": true,
+      "timeoutMs": 300000,
+      "startupTimeoutMs": 180000,
+      "env": {}
+    },
+    "tripo": {
+      "$comment": "Optional: standalone Tripo server with low-poly P1/P2, retopo, Smart UV, rigging. See github.com/mordor-forge/trident-mcp",
+      "command": "trident-mcp",
+      "args": [],
+      "enabled": false,
+      "timeoutMs": 300000
+    }
+  }
+}

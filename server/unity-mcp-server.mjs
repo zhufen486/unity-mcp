@@ -6,6 +6,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { UnityBridge } from './bridge.mjs'
+import { Backends } from './backends.mjs'
 import { CATEGORIES, CORE_TOOLS, LOCAL_TOOLS, decorate, decorateCore } from './catalog.mjs'
 import { WorkflowError, evaluateCondition, interpolate, runGraph, validateGraph } from './workflow.mjs'
 import { startStdioMcp } from './mcp.mjs'
@@ -15,6 +16,7 @@ const PKG_ROOT = path.resolve(__dirname, '..')
 const UI_DIR = path.join(PKG_ROOT, 'ui')
 const WF_DIR = path.join(PKG_ROOT, 'workflows')
 const SNAPSHOT_FILE = path.join(__dirname, '.tools-snapshot.json')
+const BACKENDS_FILE = path.join(PKG_ROOT, 'backends.json')
 
 /* ---------------- args ---------------- */
 
@@ -56,6 +58,13 @@ const bridge = new UnityBridge({
   token: UNITY_TOKEN,
 })
 
+/* ---------------- backend gateway ---------------- */
+// Unity is the built-in backend; anything in backends.json (Blender, Tripo, ...)
+// joins the same workflow engine and the same MCP tool list.
+const backends = new Backends({ log })
+backends.setUnity(bridge, loadUnityTools)
+backends.loadConfig(BACKENDS_FILE)
+
 /* ---------------- tool schema cache ---------------- */
 // A client (DSH, Claude Desktop) may start before the Unity editor is open. Keep the last
 // known schemas on disk so tools stay visible, and refresh whenever the bridge answers.
@@ -80,6 +89,14 @@ function writeToolSnapshot(tools) {
 async function loadUnityTools() {
   const tools = await bridge.listTools()
   if (tools.length) writeToolSnapshot(tools)
+  return tools
+}
+
+/** Unity tools + every external backend, with backend tags. */
+async function loadAllTools() {
+  const tools = await backends.tools()
+  const unityOnly = tools.filter((t) => !t.backend || t.backend === 'unity')
+  if (unityOnly.length) writeToolSnapshot(unityOnly)
   return tools
 }
 
@@ -125,7 +142,8 @@ async function callTool(name, args, ctx = {}) {
     if (!ok) throw new WorkflowError(args?.message || `断言失败: ${args?.condition}`)
     return { ok: true }
   }
-  return bridge.call(name, args || {})
+  // everything else (unity_* and <backend>__*) goes through the gateway
+  return backends.call(name, args || {})
 }
 
 /* ---------------- local MCP tools (DAG engine) ---------------- */
@@ -314,6 +332,7 @@ const server = http.createServer(async (req, res) => {
         ok: true,
         bridge: bridge.status(),
         online,
+        backends: backends.status(),
         categories: CATEGORIES,
         workflows,
         httpPort: HTTP_PORT,
@@ -322,13 +341,24 @@ const server = http.createServer(async (req, res) => {
     }
 
     if (route === '/api/tools') {
-      let unityTools = []
       try {
-        unityTools = (await bridge.listTools()).map(decorate)
+        const all = await backends.tools()
+        return sendJson(res, 200, { ok: true, tools: [...all.map(decorate), ...toolDefs()] })
       } catch (e) {
         return sendJson(res, 200, { ok: false, error: e.message, tools: toolDefs(), offline: true })
       }
-      return sendJson(res, 200, { ok: true, tools: [...unityTools, ...toolDefs()] })
+    }
+
+    if (route === '/api/backends/start' && req.method === 'POST') {
+      const body = await readBody(req)
+      const name = body?.name
+      try {
+        if (name) await backends.ensureBackend(name)
+        else await backends.warmUp()
+        return sendJson(res, 200, { ok: true, backends: backends.status() })
+      } catch (e) {
+        return sendJson(res, 200, { ok: false, error: e.message, backends: backends.status() })
+      }
     }
 
     if (route === '/api/call' && req.method === 'POST') {
@@ -460,6 +490,20 @@ async function main() {
     )
   }
 
+  const ext = backends.backendNames()
+  if (ext.length) {
+    log(`external backends configured: ${ext.join(', ')}`)
+    backends
+      .warmUp()
+      .then((results) => {
+        for (const r of results) {
+          if (r.ok) log(`backend ${r.name} ready (${r.tools} tools)`)
+          else log(`backend ${r.name} unavailable: ${r.error}`)
+        }
+      })
+      .catch(() => {})
+  }
+
   if (!NO_UI) {
     process.env.UNITY_MCP_STUDIO = '1'
     let uiPort = HTTP_PORT
@@ -506,7 +550,8 @@ async function main() {
       log,
       localTools: LOCAL_TOOLS,
       callLocal: callLocalTool,
-      loadTools: loadUnityTools,
+      callToolImpl: (n, a) => backends.call(n, a),
+      loadTools: loadAllTools,
       fallbackTools: readToolSnapshot,
     })
   } else {
@@ -527,3 +572,12 @@ main().catch((e) => {
   log('fatal:', e.stack || e.message)
   process.exit(1)
 })
+
+for (const sig of ['SIGINT', 'SIGTERM']) {
+  process.on(sig, () => {
+    try {
+      backends.stopAll()
+    } catch {}
+    process.exit(0)
+  })
+}

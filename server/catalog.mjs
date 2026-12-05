@@ -11,6 +11,10 @@ export const CATEGORIES = {
   code: { cn: '代码', color: '#d4a5ff' },
   content: { cn: '动画与 UI', color: '#ff9ecd' },
   core: { cn: '流程控制', color: '#e8dd8a' },
+  // external backends get their own category, named after the backend
+  blender: { cn: 'Blender', color: '#e87d0d' },
+  tripo: { cn: 'Tripo', color: '#4a9eff' },
+  meshy: { cn: 'Meshy', color: '#a66bff' },
 }
 
 const T = (cn, cat, extra = {}) => ({ cn, cat, ...extra })
@@ -304,6 +308,22 @@ export const CORE_TOOLS = [
 ]
 
 export function decorate(tool) {
+  // tools coming from an external MCP backend: keep their own name/description,
+  // tag them with the backend so the studio can group them
+  if (tool.backend && tool.backend !== 'unity') {
+    const cat = tool.backend
+    const known = CATEGORIES[cat]
+    return {
+      ...tool,
+      cn: tool.rawName || tool.name,
+      cat,
+      color: known?.color || '#8ea0b8',
+      catCn: known?.cn || cat,
+      fields: {},
+      accent: {},
+    }
+  }
+
   const meta = TOOL_META[tool.name] || {}
   const cat = meta.cat || 'debug'
   return {

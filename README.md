@@ -17,8 +17,19 @@
 |---|---|
 | **[INSTALL.md](INSTALL.md)** | 安装与接入：Unity 端两种装法、Node 端参数、Claude/Cursor/Cline/DSH 四种客户端配置、局域网、卸载、装不上时 |
 | **[USAGE.md](USAGE.md)** | 使用手册：10 个任务配方、工具速查表、工作流语法、工作室操作、能力边界、排错 |
+| **[docs/ASSET-PIPELINE.md](docs/ASSET-PIPELINE.md)** | Tripo + Blender + Unity 资产管线：文本生成模型、Blender 修整导出、Unity 导入摆位截图，一张节点图跑完 |
 
 想直接跑起来 → [快速开始](#快速开始)。想先看能干什么 → [USAGE.md 的任务配方](USAGE.md#任务配方)。
+
+## 不只是一个 Unity MCP
+
+工作流引擎同时是一个 **MCP 网关**：`backends.json` 里声明的任何 MCP server（Blender、Tripo、Meshy……）都会和 Unity 工具一起出现在节点库里，工具名用 `<backend>__<tool>` 区分。
+
+```json
+{ "backends": { "blender": { "command": "uvx", "args": ["mcp-for-blender"] } } }
+```
+
+于是可以在一张图里串起不同工具链——「Tripo 生成 → Blender 减面导出 → Unity 导入截图」就是 [`workflows/asset-pipeline.json`](docs/ASSET-PIPELINE.md) 在做的事。
 
 
 ```

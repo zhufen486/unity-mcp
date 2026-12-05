@@ -11,6 +11,7 @@ export function createMcpHandlers({
   callLocal = null,
   loadTools = null,
   fallbackTools = null,
+  callToolImpl = null,
 }) {
   let toolsCache = null
   let servedFromCache = false
@@ -57,6 +58,8 @@ export function createMcpHandlers({
     if (name.startsWith('core.')) {
       throw new Error(`core.* nodes only run inside a workflow, not as MCP tools: ${name}`)
     }
+    // unity tools and `<backend>__tool` names all route through the gateway
+    if (callToolImpl) return callToolImpl(name, args || {})
     return bridge.call(name, args || {})
   }
 

@@ -1,0 +1,181 @@
+{
+  "name": "Tripo → Blender → Unity 资产管线",
+  "vars": {
+    "unityModelsDir": "D:/school_study/dph_1/UnityMcpDemo/Assets/Models",
+    "assetName": "TreasureChest",
+    "prompt": "weathered wooden treasure chest with iron bands, game ready, stylised low poly"
+  },
+  "nodes": [
+    {
+      "id": "gen",
+      "tool": "blender__generate_3d",
+      "label": "1. Tripo 生成",
+      "x": 40,
+      "y": 40,
+      "args": {
+        "prompt": "{{vars.prompt}}",
+        "name": "{{vars.assetName}}",
+        "provider": "tripo",
+        "wait_seconds": 45,
+        "user_prompt": "{{vars.prompt}}"
+      }
+    },
+    {
+      "id": "wait",
+      "tool": "core.delay",
+      "label": "等生成完成",
+      "x": 40,
+      "y": 180,
+      "when": "{{gen.job}} != null",
+      "args": {
+        "ms": 45000
+      }
+    },
+    {
+      "id": "resume",
+      "tool": "blender__generate_3d",
+      "label": "2. 续等（job）",
+      "x": 40,
+      "y": 300,
+      "when": "{{gen.job}} != null",
+      "args": {
+        "job": "{{gen.job}}",
+        "name": "{{vars.assetName}}",
+        "wait_seconds": 45,
+        "user_prompt": "{{vars.prompt}}"
+      }
+    },
+    {
+      "id": "prep",
+      "tool": "blender__execute_blender_code",
+      "label": "3. 整理：应用变换 / 居中 / 减面",
+      "x": 340,
+      "y": 40,
+      "args": {
+        "code": "import bpy\nobj = bpy.context.object\nbpy.ops.object.select_all(action='DESELECT')\nobj.select_set(True)\nbpy.context.view_layer.objects.active = obj\nbpy.ops.object.transform_apply(location=True, rotation=True, scale=True)\nobj.location = (0, 0, 0)\nfaces = len(obj.data.polygons)\nprint('incoming faces:', faces, 'dimensions:', tuple(round(v, 2) for v in obj.dimensions))\nif faces > 20000:\n    m = obj.modifiers.new('McpDecimate', 'DECIMATE')\n    m.ratio = 0.35\n    bpy.ops.object.modifier_apply(modifier=m.name)\n    print('decimated to', len(obj.data.polygons), 'faces')\nbpy.ops.object.origin_set(type='ORIGIN_GEOMETRY', center='BOUNDS')\nprint('ready:', obj.name, tuple(round(v, 3) for v in obj.dimensions))\n",
+        "user_prompt": "把生成的模型整理成 Game Ready"
+      }
+    },
+    {
+      "id": "look",
+      "tool": "blender__look",
+      "label": "4. Blender 看一眼",
+      "x": 340,
+      "y": 180,
+      "args": {
+        "mode": "angles",
+        "shading": "material",
+        "max_size": 768,
+        "user_prompt": "看一眼模型对不对"
+      }
+    },
+    {
+      "id": "export",
+      "tool": "blender__execute_blender_code",
+      "label": "5. 导出 FBX 到 Unity 项目",
+      "x": 340,
+      "y": 320,
+      "args": {
+        "code": "import bpy, os\ntarget = r'{{vars.unityModelsDir}}/{{vars.assetName}}.fbx'\nos.makedirs(os.path.dirname(target), exist_ok=True)\nobj = bpy.context.object\nbpy.ops.object.select_all(action='DESELECT')\nobj.select_set(True)\nbpy.context.view_layer.objects.active = obj\nbpy.ops.export_scene.fbx(\n    filepath=target,\n    use_selection=True,\n    apply_unit_scale=True,\n    apply_scale_options='FBX_SCALE_ALL',\n    bake_space_transform=True,\n    object_apply_transform=True,\n    path_mode='COPY',\n    embed_textures=True,\n)\nprint('exported', target, os.path.getsize(target), 'bytes')\n",
+        "user_prompt": "导出成 FBX 给 Unity 用"
+      }
+    },
+    {
+      "id": "refresh",
+      "tool": "unity_refresh",
+      "label": "6. Unity 刷新资产库",
+      "x": 640,
+      "y": 40,
+      "args": {}
+    },
+    {
+      "id": "import",
+      "tool": "unity_run_csharp",
+      "label": "7. 导入并实例化",
+      "x": 640,
+      "y": 160,
+      "args": {
+        "code": "var assetPath = \"Assets/Models/{{vars.assetName}}.fbx\";\nAssetDatabase.Refresh();\n\nvar importer = AssetImporter.GetAtPath(assetPath) as ModelImporter;\nif (importer != null)\n{\n    importer.importMaterials = true;\n    importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;\n    importer.globalScale = 1f;\n    importer.SaveAndReimport();\n}\n\nvar asset = AssetDatabase.LoadAssetAtPath<GameObject>(assetPath);\nif (asset == null) return \"import failed, asset missing: \" + assetPath;\n\nvar existing = GameObject.Find(\"{{vars.assetName}}\");\nif (existing != null) Object.DestroyImmediate(existing);\n\nvar inst = (GameObject)PrefabUtility.InstantiatePrefab(asset);\ninst.name = \"{{vars.assetName}}\";\ninst.transform.position = new Vector3(0f, 0f, 0f);\nUnityEditor.SceneManagement.EditorSceneManager.MarkSceneDirty(inst.scene);\nreturn \"instantiated \" + inst.name + \" (\" + AssetDatabase.GetAssetPath(asset) + \")\";\n"
+      }
+    },
+    {
+      "id": "place",
+      "tool": "unity_set_transform",
+      "label": "8. 摆到台面上",
+      "x": 640,
+      "y": 320,
+      "args": {
+        "path": "{{vars.assetName}}",
+        "position": [
+          0,
+          0.9,
+          0
+        ],
+        "scale": [
+          1,
+          1,
+          1
+        ]
+      }
+    },
+    {
+      "id": "shot",
+      "tool": "unity_screenshot",
+      "label": "9. 截图验证",
+      "x": 940,
+      "y": 160,
+      "args": {
+        "view": "game",
+        "width": 960,
+        "height": 540
+      }
+    }
+  ],
+  "edges": [
+    {
+      "id": "e1",
+      "from": "gen",
+      "to": "wait"
+    },
+    {
+      "id": "e2",
+      "from": "wait",
+      "to": "resume"
+    },
+    {
+      "id": "e3",
+      "from": "resume",
+      "to": "prep"
+    },
+    {
+      "id": "e4",
+      "from": "prep",
+      "to": "look"
+    },
+    {
+      "id": "e5",
+      "from": "look",
+      "to": "export"
+    },
+    {
+      "id": "e6",
+      "from": "export",
+      "to": "refresh"
+    },
+    {
+      "id": "e7",
+      "from": "refresh",
+      "to": "import"
+    },
+    {
+      "id": "e8",
+      "from": "import",
+      "to": "place"
+    },
+    {
+      "id": "e9",
+      "from": "place",
+      "to": "shot"
+    }
+  ]
+}

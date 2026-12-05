@@ -7,3 +7,6 @@ obj/
 
 # Local DSH bundle patch holds an absolute path; the repo ships the .example
 dsh-bundle/cordis.patch.yml
+
+# local backend configuration
+backends.json
